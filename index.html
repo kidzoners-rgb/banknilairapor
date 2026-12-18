@@ -279,6 +279,26 @@ tbody tr.flash td{animation:flash 1.4s}
 tr.sep td{border-top:2px solid var(--line)}
 td small.mut{color:var(--mut);margin-left:3px}
 @media(max-width:640px){.topbar{flex-wrap:wrap}.gsearch{order:5;flex:1 0 100%;max-width:none}.gsearch kbd{display:none}.sthead h2{font-size:20px}}
+
+/* ---------- Peran, login Tamu & pengaturan ---------- */
+body[data-role=tamu] .admin-only{display:none!important}
+body[data-role=tamu][data-noprint] .no-print-tamu{display:none!important}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:18px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+.seg button{border:0;background:transparent;padding:8px 10px;border-radius:9px;font-weight:600;font-size:14px;color:var(--mut);cursor:pointer;transition:background .15s,color .15s}
+.seg button.on{background:var(--surface);color:var(--pri);box-shadow:0 1px 3px rgba(20,35,28,.14)}
+#unWrap{margin-bottom:14px}
+.who2{display:flex;align-items:center;gap:10px;padding:2px 4px 6px;min-width:0}
+.who2 .av{width:32px;height:32px;font-size:13px}
+.who2 div{display:grid;min-width:0;line-height:1.25}
+.who2 b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who2 small{font-size:11.5px;color:var(--mut)}
+#vSettings .card h3{font-size:16px;margin-bottom:12px}
+#vSettings .savebar{margin-top:14px}
+.chip.off{background:var(--low-bg);color:var(--low)}
+.ut td,.ut th{padding:10px 12px}
+.ut .acts{display:flex;gap:6px;justify-content:flex-end}
+.welcome h2{color:var(--ink);font-size:22px;letter-spacing:-.02em;margin-bottom:6px}
+.welcome p{max-width:460px;margin:0 auto}
 @page{size:A4 landscape;margin:10mm}
 #printArea{display:none}
 @media print{
@@ -314,13 +334,21 @@ td small.mut{color:var(--mut);margin-left:3px}
         <li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Data aman di Google Sheets Anda</li>
       </ul>
     </div>
-    <small style="opacity:.7">Khusus admin · © 2026 | Domo</small>
+    <small style="opacity:.7">Khusus pengguna terdaftar · © 2026 | Domo</small>
   </div>
   <div class="loginwrap">
     <form class="logincard" id="loginForm" onsubmit="return false">
       <div class="loginhead">
         <span class="logo xl"><svg viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2.5 9 2.5 12 0v-5"/></svg><img src="logo.png" alt="" onload="this.parentNode.classList.add('has')" onerror="this.remove()"></span>
-        <div><h1>Selamat datang 👋</h1><p class="sub">Masuk untuk mengelola bank nilai.</p></div>
+        <div><h1>Selamat datang 👋</h1><p class="sub" id="lsub">Masuk untuk mengelola bank nilai.</p></div>
+      </div>
+      <div class="seg" role="tablist" aria-label="Masuk sebagai">
+        <button type="button" class="on" data-mode="admin" role="tab" aria-selected="true">Admin</button>
+        <button type="button" data-mode="tamu" role="tab" aria-selected="false">Tamu</button>
+      </div>
+      <div id="unWrap" class="hide">
+        <label class="lbl" for="un">Username</label>
+        <input class="field" id="un" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Username dari admin">
       </div>
       <label class="lbl" for="pw">Password</label>
       <div class="pwbox">
@@ -340,10 +368,12 @@ td small.mut{color:var(--mut);margin-left:3px}
   <div class="scrim" id="scrim"></div>
   <aside>
     <div class="brand"><span class="logo"><svg viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2.5 9 2.5 12 0v-5"/></svg><img src="logo.png" alt="" onload="this.parentNode.classList.add('has')" onerror="this.remove()"></span>Bank Nilai Rapor</div>
-    <button class="btn block" id="btnNew"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Unggah rekap PDF</button>
+    <button class="btn block admin-only" id="btnNew"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Unggah rekap PDF</button>
     <div id="menu"></div>
     <div class="sidefoot">
-      <button class="btn ghost block sm" id="btnFix"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>Rapikan nama mapel</button>
+      <div class="who2"><span class="av" id="whoAv">A</span><div><b id="whoName">Admin</b><small id="whoRole">Admin</small></div></div>
+      <button class="btn ghost block sm admin-only" id="btnSet"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3 1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8 1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Pengaturan akses</button>
+      <button class="btn ghost block sm admin-only" id="btnFix"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>Rapikan nama mapel</button>
       <p class="ver" style="margin:0"></p>
       <p class="copy" style="margin:0">© 2026 | Domo</p>
     </div>
@@ -396,9 +426,9 @@ td small.mut{color:var(--mut);margin-left:3px}
       <div class="pagehead">
         <div><h2 id="sTitle">Nilai Rapor</h2><div class="chips" id="sChips"></div></div>
         <div class="actions">
-          <button class="btn soft" id="btnCsv"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Ekspor CSV</button>
-          <button class="btn ghost" id="btnPrint"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>Cetak</button>
-          <button class="btn danger" id="btnDel"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>Hapus</button>
+          <button class="btn soft" id="btnCsv"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Unduh Excel</button>
+          <button class="btn ghost no-print-tamu" id="btnPrint"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>Cetak</button>
+          <button class="btn danger admin-only" id="btnDel"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>Hapus</button>
         </div>
       </div>
       <div id="sBody"></div>
@@ -406,6 +436,36 @@ td small.mut{color:var(--mut);margin-left:3px}
 
     <!-- Profil & riwayat nilai siswa -->
     <div id="vStudent" class="view hide"></div>
+
+    <!-- Beranda Tamu -->
+    <div id="vWelcome" class="view hide">
+      <div class="card welcome" style="padding:48px 20px">
+        <h2 id="wTitle">Selamat datang</h2>
+        <p>Pilih tahun ajaran, semester, dan kelas di menu untuk melihat nilai, atau cari nama siswa di kotak pencarian di atas. Nilai bisa diunduh ke Excel.</p>
+      </div>
+    </div>
+
+    <!-- Pengaturan akses (Admin) -->
+    <div id="vSettings" class="view hide">
+      <div class="pagehead"><div><h2>Pengaturan akses</h2><p>Atur siapa saja yang boleh masuk sebagai Tamu.</p></div></div>
+      <div class="note info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>Tamu hanya bisa melihat nilai dan mengunduh Excel. Tamu tidak bisa mengunggah, mengubah, menghapus, atau membuka pengaturan ini. Batasan ini dijaga di server.</span></div>
+      <div class="card">
+        <h3>Tambah pengguna Tamu</h3>
+        <form id="uForm" onsubmit="return false" autocomplete="off">
+          <div class="formgrid">
+            <div><label class="lbl" for="uNama">Nama lengkap</label><input class="field" id="uNama" maxlength="60" placeholder="Bu Rina"></div>
+            <div><label class="lbl" for="uUser">Username</label><input class="field" id="uUser" maxlength="20" placeholder="rina" autocapitalize="none" spellcheck="false"></div>
+            <div><label class="lbl" for="uPass">Password</label><div class="pwbox"><input class="field" id="uPass" type="text" maxlength="64" placeholder="Minimal 6 karakter" autocomplete="off" spellcheck="false"><button type="button" id="uGen" aria-label="Buat password acak" title="Buat password acak"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button></div></div>
+          </div>
+          <div class="savebar"><button class="btn" id="uAdd" type="submit"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Tambah pengguna</button></div>
+        </form>
+        <div id="uShare" class="note info hide" style="margin-bottom:0"></div>
+      </div>
+      <div class="card">
+        <h3>Pengguna Tamu</h3>
+        <div id="uList"></div>
+      </div>
+    </div>
   </main>
 </div>
 
@@ -418,16 +478,27 @@ td small.mut{color:var(--mut);margin-left:3px}
   <div class="row"><button class="btn ghost" id="dlgNo">Batal</button><button class="btn solid-danger" id="dlgYes">Ya, hapus</button></div>
 </dialog>
 
+<dialog id="dlgPw">
+  <h3>Atur ulang password</h3><p id="dlgPwP"></p>
+  <div style="margin-top:14px"><label class="lbl" for="dlgPwIn">Password baru</label>
+    <div class="pwbox"><input class="field" id="dlgPwIn" type="text" maxlength="64" autocomplete="off" spellcheck="false"><button type="button" id="dlgPwGen" aria-label="Buat password acak" title="Buat password acak"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button></div>
+    <p id="dlgPwErr" style="color:var(--low);font-size:13px;min-height:18px;margin-top:6px" role="alert"></p></div>
+  <div class="row"><button class="btn ghost" id="dlgPwNo">Batal</button><button class="btn" id="dlgPwYes">Simpan password</button></div>
+</dialog>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 /* Hanya URL web app yang ada di sini. Password & ID spreadsheet tersimpan di server (Script Properties). */
 const API_URL = 'https://script.google.com/macros/s/AKfycbxDWqhFDakCPg8t11wg6Kun8wqWww9LKzWSPIsZPKCuaAn0MF_YWROEGuaxU0PcBm4yoQ/exec';
+const GUEST_CAN_PRINT = false;   // true = Tamu boleh memakai tombol Cetak
 const KKM = 75;   // batas nilai "perlu perhatian" untuk pewarnaan; ubah sesuai kebutuhan
 const $ = id => document.getElementById(id);
-const VERSI = '22 Nov 2026 · r12';
+const VERSI = '18 Des 2026 · r13';
 document.querySelectorAll('.ver').forEach(e => e.textContent = 'Versi ' + VERSI);
 let token = sessionStorage.getItem('tk') || '', sets = [], parsed = null, current = null;
 let curRows = [], curMapel = [], sortKey = 'no', sortDir = 1, query = '';
+let role = sessionStorage.getItem('rl') || '', userName = sessionStorage.getItem('nm') || '', loginMode = 'admin', users = [], lastShare = '';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt = n => Number(n).toLocaleString('id-ID', { maximumFractionDigits: 2, minimumFractionDigits: 0 });
@@ -482,21 +553,31 @@ $('btnTheme').onclick = () => setTheme(document.documentElement.dataset.theme ==
 async function doLogin() {
   $('lmsg').textContent = '';
   const b = $('btnLogin'); b.disabled = true; b.innerHTML = '<span class="spin"></span>Memeriksa…';
-  const j = await api('login', { password: $('pw').value });
-  if (j.ok) { token = j.token; sessionStorage.setItem('tk', token); $('pw').value = ''; start(); }
-  else { $('lmsg').textContent = j.error; $('loginForm').classList.remove('shake'); void $('loginForm').offsetWidth; $('loginForm').classList.add('shake'); }
+  const j = await api('login', { mode: loginMode, username: $('un').value, password: $('pw').value });
+  if (j.ok && loginMode === 'tamu' && j.role !== 'tamu') {   // server belum diperbarui: jangan teruskan sebagai Tamu
+    token = j.token; logout(); j.ok = false; j.error = 'Server belum diperbarui. Pasang Code.gs terbaru lalu deploy versi baru.';
+  }
+  if (j.ok) {
+    token = j.token; role = j.role === 'tamu' ? 'tamu' : 'admin'; userName = j.nama || '';
+    sessionStorage.setItem('tk', token); sessionStorage.setItem('rl', role); sessionStorage.setItem('nm', userName);
+    $('pw').value = ''; $('un').value = ''; start();
+  } else { $('lmsg').textContent = j.error; $('loginForm').classList.remove('shake'); void $('loginForm').offsetWidth; $('loginForm').classList.add('shake'); }
   b.disabled = false; b.textContent = 'Masuk';
 }
 function logout() {
   if (token) api('logout');
   idx = null; stCur = null; prevCurrent = null; $('gq').value = '';
-  token = ''; sessionStorage.removeItem('tk');
+  token = ''; sessionStorage.removeItem('tk'); sessionStorage.removeItem('rl'); sessionStorage.removeItem('nm');
+  role = ''; userName = ''; current = null; sets = []; curRows = []; users = []; lastShare = '';
+  ['menu', 'sBody', 'vStudent', 'uList'].forEach(i => $(i).innerHTML = '');
+  $('uShare').classList.add('hide'); $('uPass').value = ''; document.body.removeAttribute('data-role');
   $('app').classList.add('hide'); $('login').classList.remove('hide'); document.body.classList.remove('nav-open');
 }
 $('loginForm').onsubmit = e => { e.preventDefault(); doLogin(); };
 $('btnEye').onclick = () => { const p = $('pw'); p.type = p.type === 'password' ? 'text' : 'password'; };
 $('btnOut').onclick = logout;
 $('btnFix').onclick = async () => {
+  if (role !== 'admin') return;
   if (!sets.length) { toast('Belum ada data tersimpan.', 'err'); return; }
   if (!await confirmBox('Rapikan nama mapel?', `Nama mata pelajaran dan nama kelas pada ${sets.length} data akan diseragamkan (mis. Mekarsih menjadi MeKarSi, B.ING menjadi B. Inggris, 4 A menjadi IVA). Nilai siswa tidak berubah.`, 'Ya, rapikan', false)) return;
   const b = $('btnFix'), old = b.innerHTML; b.disabled = true;
@@ -521,8 +602,9 @@ $('btnFix').onclick = async () => {
 };
 
 async function start() {
+  role = role === 'tamu' ? 'tamu' : 'admin'; applyRole();
   $('login').classList.add('hide'); $('app').classList.remove('hide');
-  await loadMenu(); show('upload');
+  await loadMenu(); show(homeView());
 }
 
 /* ---------- Menu samping ---------- */
@@ -555,13 +637,13 @@ $('menu').onclick = e => {
   openSet(b.dataset.t, b.dataset.s, b.dataset.k);
   document.body.classList.remove('nav-open');
 };
-$('btnNew').onclick = () => { current = null; markActive(); show('upload'); resetUpload(); document.body.classList.remove('nav-open'); };
+$('btnNew').onclick = () => { if (role !== 'admin') return; current = null; markActive(); show('upload'); resetUpload(); document.body.classList.remove('nav-open'); };
 function markActive() {
   document.querySelectorAll('.item').forEach(x => x.classList.toggle('on', !!current && x.dataset.t === current.t && x.dataset.s === current.s && x.dataset.k === current.k));
 }
 $('btnBurger').onclick = () => document.body.classList.add('nav-open');
 $('scrim').onclick = () => document.body.classList.remove('nav-open');
-function show(v) { $('vUpload').classList.toggle('hide', v !== 'upload'); $('vSet').classList.toggle('hide', v !== 'set'); $('vStudent').classList.toggle('hide', v !== 'student'); scrollTo({ top: 0 }); }
+function show(v) { [['vUpload', 'upload'], ['vSet', 'set'], ['vStudent', 'student'], ['vWelcome', 'welcome'], ['vSettings', 'settings']].forEach(([id, n]) => $(id).classList.toggle('hide', v !== n)); scrollTo({ top: 0 }); }
 
 /* ---------- Unggah & baca PDF ---------- */
 function setStep(n) { [1, 2, 3].forEach(i => { const s = $('st' + i); s.classList.toggle('on', i === n); s.classList.toggle('done', i < n); }); }
@@ -577,6 +659,7 @@ drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) h
 $('file').onchange = e => { const f = e.target.files[0]; if (f) handleFile(f); };
 
 async function handleFile(f) {
+  if (role !== 'admin') return;
   if (f.type !== 'application/pdf' && !/\.pdf$/i.test(f.name)) { toast('File harus berformat PDF.', 'err'); return; }
   $('dropTitle').innerHTML = '<span class="spin" style="display:inline-block;vertical-align:-3px;margin-right:8px"></span>Membaca ' + esc(f.name) + '…';
   try {
@@ -834,6 +917,7 @@ $('pTable').onchange = e => {
   renderPreview(); showMapelInfo();
 };
 $('btnSave').onclick = async () => {
+  if (role !== 'admin') return;
   const tahun = $('pTahun').value.trim(), semester = $('pSem').value.trim(), kelas = $('pKelas').value.trim();
   if (!tahun || !semester || !kelas) { toast('Tahun ajaran, semester, dan kelas wajib diisi.', 'err'); return; }
   const b = $('btnSave'); b.disabled = true; const old = b.innerHTML; b.innerHTML = '<span class="spin"></span>Menyimpan…'; setStep(3);
@@ -1057,7 +1141,7 @@ function renderSiswa() {
   $('vStudent').innerHTML =
     `<div class="card sthead"><span class="av xl">${esc(initials(st.nama))}</span>
       <div class="who"><h2>${esc(st.nama)}</h2><div class="chips"><span class="chip">${recs.length} semester tercatat</span><span class="chip">Tahun ${esc(th.length > 1 ? th[0] + ' – ' + th[th.length - 1] : th[0])}</span>${kelas.map(k => `<span class="chip">Kelas ${esc(k)}</span>`).join('')}</div></div>
-      <div class="actions"><button class="btn soft sm" data-act="csv"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Ekspor CSV</button><button class="btn ghost sm" data-act="print"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>Cetak</button><button class="btn ghost sm" data-act="close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>Tutup</button></div></div>
+      <div class="actions"><button class="btn soft sm" data-act="csv"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Unduh Excel</button><button class="btn ghost sm no-print-tamu" data-act="print"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>Cetak</button><button class="btn ghost sm" data-act="close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>Tutup</button></div></div>
     <div class="stats">
       <div class="stat"><small>Semester tercatat</small><strong>${recs.length}</strong><span>${esc(th.join(', '))}</span></div>
       <div class="stat"><small>Rerata keseluruhan</small><strong>${f2n(rerataAll)}</strong><span>dari ${recs.length} semester</span></div>
@@ -1099,15 +1183,13 @@ function drawChart() {
   });
 }
 function csvSiswa() {
-  const st = stCur, mapel = urutMapel(st.recs), q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-  const lines = [['Nama', 'Tahun Pelajaran', 'Semester', 'Kelas', ...mapel, 'Jumlah', 'Rerata', 'Rank'].map(q).join(';')];
-  st.recs.forEach(r => lines.push([st.nama, r.tahun, r.semester, r.kelas, ...mapel.map(m => r.nilai[m] ?? ''), r.jumlah, r.rerata, r.rank ?? ''].map(q).join(';')));
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
-  a.download = 'riwayat-nilai-' + st.nama.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.csv'; a.click(); URL.revokeObjectURL(a.href);
-  toast('File CSV diunduh.', 'ok');
+  const st = stCur, mapel = urutMapel(st.recs);
+  const aoa = [['Nama', 'Tahun Pelajaran', 'Semester', 'Kelas', ...mapel, 'Jumlah', 'Rerata', 'Rank']];
+  st.recs.forEach(r => aoa.push([st.nama, r.tahun, r.semester, r.kelas, ...mapel.map(m => vnum(r.nilai[m])), Number(r.jumlah), Number(r.rerata), r.rank ?? null]));
+  unduhExcel('riwayat-nilai-' + st.nama.toLowerCase().replace(/[^a-z0-9]+/g, '-'), 'Riwayat Nilai', aoa, [32, 16, 10, 8, ...mapel.map(() => 10), 9, 9, 7]);
 }
 function cetakSiswa() {
+  if (role === 'tamu' && !GUEST_CAN_PRINT) return;
   const st = stCur, mapel = urutMapel(st.recs);
   const head = `<tr><th>Tahun Pelajaran</th><th>Semester</th><th>Kelas</th>${mapel.map(m => `<th>${esc(m)}</th>`).join('')}<th>Jumlah</th><th>Rerata</th><th>Rank</th></tr>`;
   const body = st.recs.map(r => `<tr><td>${esc(r.tahun)}</td><td>${esc(r.semester)}</td><td>${esc(r.kelas)}</td>${mapel.map(m => `<td>${esc(vtxt(r.nilai[m]))}</td>`).join('')}<td>${esc(fmt(r.jumlah))}</td><td>${f2(r.rerata)}</td><td>${r.rank ?? '–'}</td></tr>`).join('');
@@ -1122,22 +1204,18 @@ $('vStudent').addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (!a) return;
   if (a.dataset.act === 'csv') csvSiswa();
   else if (a.dataset.act === 'print') cetakSiswa();
-  else if (a.dataset.act === 'close') { stCur = null; $('gq').value = ''; if (prevCurrent) openSet(prevCurrent.t, prevCurrent.s, prevCurrent.k); else show('upload'); }
+  else if (a.dataset.act === 'close') { stCur = null; $('gq').value = ''; if (prevCurrent) openSet(prevCurrent.t, prevCurrent.s, prevCurrent.k); else show(homeView()); }
 });
 
 /* ---------- Aksi: ekspor, cetak, hapus ---------- */
 $('btnCsv').onclick = () => {
-  if (!curRows.length) return;
-  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
-  const lines = [['No', 'Nama', ...curMapel, 'Jumlah', 'Rerata', 'Rank'].map(q).join(';')];
-  curRows.forEach(r => lines.push([r.no, r.nama, ...curMapel.map(m => r.nilai[m] ?? ''), r.jumlah, r.rerata, r.rank].map(q).join(';')));
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
-  a.download = `nilai-${current.t.replace('/', '-')}-sem${current.s}-${current.k}.csv`; a.click(); URL.revokeObjectURL(a.href);
-  toast('File CSV diunduh.', 'ok');
+  if (!curRows.length || !current) return;
+  const aoa = [['No', 'Nama', ...curMapel, 'Jumlah', 'Rerata', 'Rank']];
+  curRows.forEach(r => aoa.push([Number(r.no) || r.no, r.nama, ...curMapel.map(m => vnum(r.nilai[m])), Number(r.jumlah), Number(r.rerata), Number(r.rank) || r.rank]));
+  unduhExcel(`nilai-${current.t.replace('/', '-')}-sem${current.s}-${current.k}`, 'Kelas ' + current.k, aoa, [5, 32, ...curMapel.map(() => 10), 9, 9, 7]);
 };
 $('btnPrint').onclick = () => {
-  if (!curRows.length || !current) return;
+  if (!curRows.length || !current || (role === 'tamu' && !GUEST_CAN_PRINT)) return;
   const rowMm = Math.min(8, 168 / (curRows.length + 5));            // tinggi baris menyesuaikan jumlah siswa agar muat satu halaman
   const pfs = Math.max(7, Math.min(11, (rowMm * 2.835 - 2.9) / 1.25));
   const head = `<tr><th>No</th><th>Nama Siswa</th>${curMapel.map(m => `<th>${esc(m)}</th>`).join('')}<th>Jumlah</th><th>Rerata</th><th>Rank</th></tr>`;
@@ -1148,10 +1226,144 @@ $('btnPrint').onclick = () => {
 };
 window.onafterprint = () => { $('printArea').innerHTML = ''; };
 $('btnDel').onclick = async () => {
-  if (!current) return;
+  if (!current || role !== 'admin') return;
   if (!await confirmBox('Hapus data ini?', `Nilai Kelas ${current.k}, semester ${current.s}, ${current.t} akan dihapus dari bank nilai dan tidak bisa dikembalikan.`)) return;
   const j = await api('delete', { tahun: current.t, semester: current.s, kelas: current.k });
   if (j.ok) { idx = null; current = null; await loadMenu(); show('upload'); resetUpload(); toast('Data dihapus.', 'ok'); } else toast(j.error, 'err');
+};
+
+/* ---------- Unduh Excel ---------- */
+function unduhExcel(nama, sheetName, aoa, lebar) {
+  if (typeof XLSX === 'undefined') {   // library gagal dimuat: cadangan CSV yang tetap terbuka di Excel
+    const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + aoa.map(r => r.map(q).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = nama + '.csv'; a.click(); URL.revokeObjectURL(a.href);
+    toast('Library Excel tidak termuat, file diunduh sebagai CSV (bisa dibuka di Excel).', 'ok'); return;
+  }
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = lebar.map(w => ({ wch: w }));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, String(sheetName).replace(/[\\\/?*\[\]:]/g, '-').slice(0, 31) || 'Nilai');
+  XLSX.writeFile(wb, nama + '.xlsx');
+  toast('File Excel diunduh.', 'ok');
+}
+
+/* ---------- Peran (Admin / Tamu) ---------- */
+const homeView = () => role === 'tamu' ? 'welcome' : 'upload';
+function applyRole() {
+  const tamu = role === 'tamu', nm = userName || (tamu ? 'Tamu' : 'Admin');
+  document.body.dataset.role = tamu ? 'tamu' : 'admin';
+  if (!GUEST_CAN_PRINT) document.body.dataset.noprint = '1';
+  $('whoName').textContent = nm; $('whoRole').textContent = tamu ? 'Tamu, hanya lihat' : 'Admin';
+  $('whoAv').textContent = nm.trim().charAt(0).toUpperCase() || '?';
+  $('wTitle').textContent = 'Halo, ' + nm;
+}
+function setMode(m) {
+  loginMode = m === 'tamu' ? 'tamu' : 'admin';
+  document.querySelectorAll('.seg button').forEach(b => { const on = b.dataset.mode === loginMode; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  $('unWrap').classList.toggle('hide', loginMode !== 'tamu');
+  $('lsub').textContent = loginMode === 'tamu' ? 'Masuk untuk melihat nilai.' : 'Masuk untuk mengelola bank nilai.';
+  $('lmsg').textContent = '';
+  try { localStorage.setItem('lmode', loginMode); } catch (e) {}
+}
+document.querySelector('.seg').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  setMode(b.dataset.mode); (loginMode === 'tamu' ? $('un') : $('pw')).focus();
+};
+try { setMode(localStorage.getItem('lmode') === 'tamu' ? 'tamu' : 'admin'); } catch (e) { setMode('admin'); }
+
+/* ---------- Pengaturan akses (Admin) ---------- */
+function genPass(n = 8) {
+  const abc = 'abcdefghjkmnpqrstuvwxyzACDEFGHJKLMNPQRSTUVWXYZ23456789', a = new Uint32Array(n);
+  crypto.getRandomValues(a); return Array.from(a, v => abc[v % abc.length]).join('');
+}
+const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+function tgl(s) {
+  const m = String(s || '').match(/^(\d{4})-(\d\d)-(\d\d) (\d\d:\d\d)$/);
+  return m ? `${+m[3]} ${BLN[+m[2] - 1]} ${m[1]}, ${m[4]}` : (s || '');
+}
+async function openSettings() {
+  if (role !== 'admin') return;
+  current = null; stCur = null; markActive(); show('settings'); document.body.classList.remove('nav-open');
+  await loadUsers();
+}
+async function loadUsers() {
+  $('uList').innerHTML = '<div class="sk" style="width:60%"></div><div class="sk"></div><div class="sk" style="width:80%"></div>';
+  const j = await api('users');
+  if (!j.ok) {
+    $('uList').innerHTML = `<div class="welcome" style="padding:18px">${/tidak dikenal/i.test(j.error || '') ? 'Server belum diperbarui. Pasang Code.gs terbaru lalu deploy versi baru.' : esc(j.error)}</div>`;
+    return;
+  }
+  users = j.users || []; renderUsers();
+}
+function renderUsers() {
+  if (!users.length) { $('uList').innerHTML = '<div class="welcome" style="padding:18px">Belum ada pengguna Tamu. Tambahkan lewat formulir di atas.</div>'; return; }
+  $('uList').innerHTML = '<div class="wrap"><table class="ut"><thead><tr><th class="l">Nama</th><th class="l">Username</th><th>Status</th><th class="l">Terakhir masuk</th><th></th></tr></thead><tbody>' +
+    users.map(u => `<tr><td class="l"><b>${esc(u.nama)}</b></td><td class="l">${esc(u.username)}</td>` +
+      `<td><span class="chip ${u.aktif ? '' : 'off'}">${u.aktif ? 'Aktif' : 'Nonaktif'}</span></td>` +
+      `<td class="l">${esc(tgl(u.terakhir) || 'Belum pernah')}</td>` +
+      `<td><div class="acts"><button class="btn ghost sm" data-act="toggle" data-u="${esc(u.username)}">${u.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button>` +
+      `<button class="btn ghost sm" data-act="reset" data-u="${esc(u.username)}">Atur ulang password</button>` +
+      `<button class="btn danger sm" data-act="del" data-u="${esc(u.username)}">Hapus</button></div></td></tr>`).join('') + '</tbody></table></div>';
+}
+function showShare(nama, username, password, judul) {
+  lastShare = `Bank Nilai Rapor\nAlamat: ${location.origin}${location.pathname}\nMasuk sebagai: Tamu\nUsername: ${username}\nPassword: ${password}`;
+  const el = $('uShare');
+  el.innerHTML = `<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span>${esc(judul)} <b>${esc(nama)}</b>. Bagikan sekarang, karena password tidak bisa dilihat lagi setelah ini.<br>Username: <b>${esc(username)}</b> &nbsp; Password: <b>${esc(password)}</b></span><button class="btn soft sm" type="button" id="uCopy" style="margin-left:auto">Salin</button>`;
+  el.classList.remove('hide');
+}
+$('uShare').onclick = async e => {
+  if (!e.target.closest('#uCopy')) return;
+  try { await navigator.clipboard.writeText(lastShare); toast('Info akses disalin.', 'ok'); } catch (x) { toast('Tidak bisa menyalin. Catat secara manual.', 'err'); }
+};
+$('uGen').onclick = () => { $('uPass').value = genPass(); $('uPass').focus(); };
+$('btnSet').onclick = openSettings;
+$('uForm').onsubmit = async e => {
+  e.preventDefault();
+  const nama = $('uNama').value.trim().replace(/\s+/g, ' '), username = $('uUser').value.trim().toLowerCase(), password = $('uPass').value;
+  if (!nama) { toast('Nama wajib diisi.', 'err'); return; }
+  if (!/^[a-z0-9._]{3,20}$/.test(username)) { toast('Username 3–20 karakter: huruf kecil, angka, titik, atau garis bawah.', 'err'); return; }
+  if (password.length < 6) { toast('Password minimal 6 karakter.', 'err'); return; }
+  const b = $('uAdd'), old = b.innerHTML; b.disabled = true; b.innerHTML = '<span class="spin"></span>Menyimpan…';
+  const j = await api('userAdd', { nama, username, password });
+  b.disabled = false; b.innerHTML = old;
+  if (!j.ok) { toast(/tidak dikenal/i.test(j.error || '') ? 'Server belum diperbarui. Pasang Code.gs terbaru.' : j.error, 'err'); return; }
+  showShare(nama, username, password, 'Pengguna ditambahkan:');
+  $('uNama').value = $('uUser').value = $('uPass').value = '';
+  await loadUsers();
+};
+function askPassword(nama) {
+  return new Promise(res => {
+    const d = $('dlgPw'); $('dlgPwP').textContent = `Password baru untuk ${nama}. Sesi login lamanya akan berakhir.`;
+    $('dlgPwIn').value = ''; $('dlgPwErr').textContent = '';
+    const done = v => { d.close(); $('dlgPwYes').onclick = $('dlgPwNo').onclick = $('dlgPwGen').onclick = null; res(v); };
+    $('dlgPwYes').onclick = () => { const v = $('dlgPwIn').value; if (v.length < 6) { $('dlgPwErr').textContent = 'Password minimal 6 karakter.'; return; } done(v); };
+    $('dlgPwNo').onclick = () => done(null);
+    $('dlgPwGen').onclick = () => { $('dlgPwIn').value = genPass(); $('dlgPwErr').textContent = ''; };
+    d.oncancel = () => res(null);
+    d.showModal(); $('dlgPwIn').focus();
+  });
+}
+$('uList').onclick = async e => {
+  const b = e.target.closest('button[data-act]'); if (!b || role !== 'admin') return;
+  const u = users.find(x => x.username === b.dataset.u); if (!u) return;
+  const act = b.dataset.act;
+  if (act === 'toggle') {
+    if (u.aktif && !await confirmBox('Nonaktifkan akses?', `${u.nama} tidak bisa masuk lagi sampai diaktifkan kembali. Jika sedang masuk, sesinya langsung berakhir.`, 'Ya, nonaktifkan')) return;
+    b.disabled = true;
+    const j = await api('userUpdate', { username: u.username, aktif: !u.aktif });
+    toast(j.ok ? (u.aktif ? 'Akses dinonaktifkan.' : 'Akses diaktifkan.') : j.error, j.ok ? 'ok' : 'err'); await loadUsers();
+  } else if (act === 'reset') {
+    const pw = await askPassword(u.nama); if (!pw) return;
+    const j = await api('userUpdate', { username: u.username, password: pw });
+    if (j.ok) showShare(u.nama, u.username, pw, 'Password diatur ulang untuk'); else toast(j.error, 'err');
+  } else if (act === 'del') {
+    if (!await confirmBox('Hapus pengguna?', `Akun ${u.nama} (${u.username}) dihapus dan tidak bisa masuk lagi.`)) return;
+    b.disabled = true;
+    const j = await api('userDelete', { username: u.username });
+    toast(j.ok ? 'Pengguna dihapus.' : j.error, j.ok ? 'ok' : 'err'); await loadUsers();
+  }
 };
 
 if (token) start();
